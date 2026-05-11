@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "824152714432",
+    "project_id": "felamha",
+    "storage_bucket": "felamha.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:824152714432:android:91dafafb285cc11f7c1125",
+        "android_client_info": {
+          "package_name": "com.example.felamhafinal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXP8KV3bf9APMtpgY8heHsDxANxPhXjZo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
