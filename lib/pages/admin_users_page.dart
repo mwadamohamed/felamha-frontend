@@ -2,14 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AdminUsersPage extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const AdminUsersPage({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const AdminUsersPage({super.key});
 
   @override
   State<AdminUsersPage> createState() => _AdminUsersPageState();
@@ -21,17 +14,11 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
-        title: const Text('Manage Users'),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        foregroundColor: Theme.of(context).appBarTheme.foregroundColor,
-        actions: [
-          IconButton(
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () => widget.toggleTheme(!widget.isDark),
-          ),
-        ],
+        title: const Text('Manage Users', style: TextStyle(color: Colors.white)),
+        backgroundColor: const Color(0xFF1E1E1E),
+        foregroundColor: Colors.white,
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: _firestore.collection('users').snapshots(),
@@ -53,7 +40,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
               final data = user.data() as Map<String, dynamic>;
 
               return Card(
-                color: Theme.of(context).cardColor,
+                color: const Color(0xFF2A2A2A),
                 margin: const EdgeInsets.all(8.0),
                 child: ListTile(
                   leading: CircleAvatar(
@@ -61,25 +48,25 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                         ? NetworkImage(data['profileImage'])
                         : null,
                     child: data['profileImage'] == null
-                        ? const Icon(Icons.person)
+                        ? const Icon(Icons.person, color: Colors.white)
                         : null,
                   ),
                   title: Text(
                     data['name'] ?? 'No name',
-                    style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    style: const TextStyle(
+                      color: Colors.white,
                     ),
                   ),
                   subtitle: Text(
                     data['email'] ?? 'No email',
                     style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.7),
+                      color: Colors.white54,
                     ),
                   ),
                   trailing: Text(
                     'ID: ${user.id.substring(0, 8)}...',
                     style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.5),
+                      color: Colors.white54,
                       fontSize: 12,
                     ),
                   ),

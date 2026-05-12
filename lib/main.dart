@@ -28,84 +28,40 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  bool _isDark = true; // Default to dark theme
-
-  void _toggleTheme(bool? value) {
-    setState(() {
-      _isDark = !_isDark;
-    });
-  }
-
   ThemeData _getThemeData() {
-    if (_isDark) {
-      return ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: Colors.grey[900],
-        primaryColor: Colors.amber[200],
-        appBarTheme: AppBarTheme(
-          backgroundColor: Colors.grey[900],
-          foregroundColor: Colors.white70,
+    return ThemeData.dark().copyWith(
+      scaffoldBackgroundColor: Colors.grey[900],
+      primaryColor: Colors.amber[200],
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.grey[900],
+        foregroundColor: Colors.white70,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.grey[800],
+        hintStyle: TextStyle(color: Colors.white60),
+        prefixIconColor: Colors.white60,
+        suffixIconColor: Colors.white60,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(30)),
+          borderSide: BorderSide(color: Colors.white60),
         ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.grey[800],
-          hintStyle: TextStyle(color: Colors.white60),
-          prefixIconColor: Colors.white60,
-          suffixIconColor: Colors.white60,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(30)),
-            borderSide: BorderSide(color: Colors.white60),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(30)),
-            borderSide: BorderSide(color: Colors.white60),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(30)),
-            borderSide: BorderSide(
-              color: Colors.amber[200]!,
-              width: 2,
-            ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(30)),
+          borderSide: BorderSide(color: Colors.white60),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(30)),
+          borderSide: BorderSide(
+            color: Color.fromARGB(255, 208, 165, 125),
+            width: 2,
           ),
         ),
-        textTheme: TextTheme(
-          bodyLarge: TextStyle(color: Colors.white70),
-        ),
-      );
-    } else {
-      return ThemeData.light().copyWith(
-        scaffoldBackgroundColor: Colors.grey[50],
-        primaryColor: Colors.amber[200],
-        appBarTheme: AppBarTheme(
-          backgroundColor: Colors.grey[50],
-          foregroundColor: Colors.black87,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.grey[200],
-          hintStyle: TextStyle(color: Colors.black54),
-          prefixIconColor: Colors.black54,
-          suffixIconColor: Colors.black54,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(30)),
-            borderSide: BorderSide(color: Colors.black54),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(30)),
-            borderSide: BorderSide(color: Colors.black54),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(30)),
-            borderSide: BorderSide(
-              color: Colors.amber[200]!,
-              width: 2,
-            ),
-          ),
-        ),
-        textTheme: TextTheme(
-          bodyLarge: TextStyle(color: Colors.black87),
-        ),
-      );
-    }
+      ),
+      textTheme: TextTheme(
+        bodyLarge: TextStyle(color: Colors.white70),
+      ),
+    );
   }
 
   @override
@@ -113,10 +69,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: _getThemeData(),
-      home: LogoScreen(
-        isDark: _isDark,
-        toggleTheme: _toggleTheme,
-      ),
+      home: const LogoScreen(),
     );
   }
 }

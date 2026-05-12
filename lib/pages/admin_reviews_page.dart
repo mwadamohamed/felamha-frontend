@@ -2,14 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AdminReviewsPage extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const AdminReviewsPage({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const AdminReviewsPage({super.key});
 
   @override
   State<AdminReviewsPage> createState() => _AdminReviewsPageState();
@@ -34,17 +27,11 @@ class _AdminReviewsPageState extends State<AdminReviewsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
-        title: const Text('Manage Reviews'),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        foregroundColor: Theme.of(context).appBarTheme.foregroundColor,
-        actions: [
-          IconButton(
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () => widget.toggleTheme(!widget.isDark),
-          ),
-        ],
+        title: const Text('Manage Reviews', style: TextStyle(color: Colors.white)),
+        backgroundColor: const Color(0xFF1E1E1E),
+        foregroundColor: Colors.white,
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: _firestore.collection('reviews').snapshots(),
@@ -74,7 +61,7 @@ class _AdminReviewsPageState extends State<AdminReviewsPage> {
               final placeReviews = reviewsByPlace[placeId]!;
 
               return FutureBuilder<DocumentSnapshot>(
-                future: _firestore.collection('places').doc(placeId).get(),
+                future: _firestore.collection('placeDetails').doc(placeId).get(),
                 builder: (context, placeSnapshot) {
                   if (!placeSnapshot.hasData) {
                     return const Card(
@@ -87,13 +74,13 @@ class _AdminReviewsPageState extends State<AdminReviewsPage> {
                   final placeName = placeData?['name'] ?? 'Unknown Place';
 
                   return Card(
-                    color: Theme.of(context).cardColor,
+                    color: const Color(0xFF2A2A2A),
                     margin: const EdgeInsets.all(8.0),
                     child: ExpansionTile(
                       title: Text(
                         '$placeName (${placeReviews.length} reviews)',
-                        style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -104,15 +91,15 @@ class _AdminReviewsPageState extends State<AdminReviewsPage> {
                             children: [
                               Text(
                                 'Rating: ${reviewData['rating'] ?? 0}/5',
-                                style: TextStyle(
-                                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                                style: const TextStyle(
+                                  color: Colors.white,
                                 ),
                               ),
                               const SizedBox(width: 16),
                               Text(
                                 reviewData['userName'] ?? 'Anonymous',
                                 style: TextStyle(
-                                  color: Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.7),
+                                  color: Colors.white54,
                                 ),
                               ),
                             ],
@@ -120,7 +107,7 @@ class _AdminReviewsPageState extends State<AdminReviewsPage> {
                           subtitle: Text(
                             reviewData['comment'] ?? '',
                             style: TextStyle(
-                              color: Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.7),
+                              color: Colors.white54,
                             ),
                           ),
                           trailing: IconButton(

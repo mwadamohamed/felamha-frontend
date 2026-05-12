@@ -3,14 +3,7 @@ import 'package:felamhafinal/pages/place_details.dart';
 import 'package:flutter/material.dart';
 
 class DiscountsPage extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const DiscountsPage({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const DiscountsPage({super.key});
 
   @override
   State<DiscountsPage> createState() => _DiscountsPageState();
@@ -42,10 +35,6 @@ class _DiscountsPageState extends State<DiscountsPage> {
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
                       ),
-                    ),
-                    IconButton(
-                      icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-                      onPressed: () => widget.toggleTheme?.call(!widget.isDark),
                     ),
                   ],
                 ),

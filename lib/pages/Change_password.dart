@@ -83,16 +83,17 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).appBarTheme.foregroundColor),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        backgroundColor: const Color(0xFF1E1E1E),
         elevation: 0,
-        title: Text(
+        title: const Text(
           "Change Password",
-          style: TextStyle(color: Theme.of(context).appBarTheme.foregroundColor),
+          style: TextStyle(color: Colors.white),
         ),
         centerTitle: true,
       ),
@@ -108,18 +109,36 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 TextFormField(
                   controller: _oldPassController,
                   obscureText: !_isOldPassVisible,
-                  style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
+                  style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: "Old Password",
-                    prefixIcon: const Icon(Icons.history),
+                    hintStyle: const TextStyle(color: Colors.white54),
+                    prefixIcon: const Icon(Icons.history, color: Colors.white54),
                     suffixIcon: IconButton(
                       icon: Icon(_isOldPassVisible
                           ? Icons.visibility
-                          : Icons.visibility_off),
+                          : Icons.visibility_off, color: Colors.white54),
                       onPressed: () {
                         setState(() =>
                             _isOldPassVisible = !_isOldPassVisible);
                       },
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFF2A2A2A),
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(30)),
+                      borderSide: BorderSide(color: Colors.white24),
+                    ),
+                    enabledBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(30)),
+                      borderSide: BorderSide(color: Colors.white24),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(30)),
+                      borderSide: BorderSide(
+                        color: Color.fromARGB(255, 208, 165, 125),
+                        width: 2,
+                      ),
                     ),
                   ),
                   validator: (value) {
@@ -133,18 +152,36 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 TextFormField(
                   controller: _newPassController,
                   obscureText: !_isNewPassVisible,
-                  style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
+                  style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: "New Password",
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    hintStyle: const TextStyle(color: Colors.white54),
+                    prefixIcon: const Icon(Icons.lock_outline, color: Colors.white54),
                     suffixIcon: IconButton(
                       icon: Icon(_isNewPassVisible
                           ? Icons.visibility
-                          : Icons.visibility_off),
+                          : Icons.visibility_off, color: Colors.white54),
                       onPressed: () {
                         setState(() =>
                             _isNewPassVisible = !_isNewPassVisible);
                       },
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFF2A2A2A),
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(30)),
+                      borderSide: BorderSide(color: Colors.white24),
+                    ),
+                    enabledBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(30)),
+                      borderSide: BorderSide(color: Colors.white24),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(30)),
+                      borderSide: BorderSide(
+                        color: Color.fromARGB(255, 208, 165, 125),
+                        width: 2,
+                      ),
                     ),
                   ),
                   validator: (value) {
@@ -161,19 +198,37 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 TextFormField(
                   controller: _confirmPassController,
                   obscureText: !_isConfirmPassVisible,
-                  style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
+                  style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: "Confirm Password",
-                    prefixIcon: const Icon(Icons.lock_reset_outlined),
+                    hintStyle: const TextStyle(color: Colors.white54),
+                    prefixIcon: const Icon(Icons.lock_reset_outlined, color: Colors.white54),
                     suffixIcon: IconButton(
                       icon: Icon(_isConfirmPassVisible
                           ? Icons.visibility
-                          : Icons.visibility_off),
+                          : Icons.visibility_off, color: Colors.white54),
                       onPressed: () {
                         setState(() =>
                             _isConfirmPassVisible =
                                 !_isConfirmPassVisible);
                       },
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFF2A2A2A),
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(30)),
+                      borderSide: BorderSide(color: Colors.white24),
+                    ),
+                    enabledBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(30)),
+                      borderSide: BorderSide(color: Colors.white24),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(30)),
+                      borderSide: BorderSide(
+                        color: Color.fromARGB(255, 208, 165, 125),
+                        width: 2,
+                      ),
                     ),
                   ),
                   validator: (value) {
@@ -192,7 +247,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   child: ElevatedButton(
                     onPressed: _changePassword,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).primaryColor,
+                      backgroundColor: const Color.fromARGB(255, 208, 165, 125),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30.0),
                       ),

@@ -138,7 +138,27 @@ class _EditProfilePageState extends State<EditProfilePage> {
           }
           return null;
         },
-        decoration: InputDecoration(hintText: label),
+        decoration: InputDecoration(
+          hintText: label,
+          hintStyle: const TextStyle(color: Colors.white54),
+          filled: true,
+          fillColor: const Color(0xFF2A2A2A),
+          border: const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(30)),
+            borderSide: BorderSide(color: Colors.white24),
+          ),
+          enabledBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(30)),
+            borderSide: BorderSide(color: Colors.white24),
+          ),
+          focusedBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(30)),
+            borderSide: BorderSide(
+              color: Color.fromARGB(255, 208, 165, 125),
+              width: 2,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -146,31 +166,28 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).appBarTheme.foregroundColor),
-          onPressed: () => Navigator.pop(context),
-        ),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        backgroundColor: const Color(0xFF1E1E1E),
         elevation: 0,
         centerTitle: true,
-        title: Text("Edit Profile", style: TextStyle(color: Theme.of(context).appBarTheme.foregroundColor)),
+        title: const Text("Edit Profile", style: TextStyle(color: Colors.white)),
         actions: [
           TextButton(
             onPressed: _isSaving ? null : _saveProfile,
             child: _isSaving
-                ? SizedBox(
+                ? const SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Theme.of(context).primaryColor,
+                      color: Color.fromARGB(255, 208, 165, 125),
                     ),
                   )
-                : Text(
+                : const Text(
                     "Done",
                     style: TextStyle(
-                      color: Theme.of(context).primaryColor,
+                      color: Color.fromARGB(255, 208, 165, 125),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -194,9 +211,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               TextButton(
                 onPressed: pickImage,
-                child: Text(
+                child: const Text(
                   "Change Profile Picture",
-                  style: TextStyle(color: Theme.of(context).primaryColor),
+                  style: TextStyle(color: Color.fromARGB(255, 208, 165, 125)),
                 ),
               ),
               const SizedBox(height: 20),

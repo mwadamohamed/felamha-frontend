@@ -183,6 +183,17 @@ class _SearchResultPageState extends State<SearchResultPage>
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
                 ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(
+                    color: Color.fromARGB(255, 208, 165, 125),
+                    width: 2,
+                  ),
+                ),
               ),
             ),
           ),

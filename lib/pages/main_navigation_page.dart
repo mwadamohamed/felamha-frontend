@@ -6,14 +6,7 @@ import 'discounts_page.dart';
 import 'profile_page.dart';
 
 class MainNavigationPage extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const MainNavigationPage({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const MainNavigationPage({super.key});
 
   @override
   State<MainNavigationPage> createState() => _MainNavigationPageState();
@@ -28,23 +21,12 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   void initState() {
     super.initState();
     _pages = [
-      HomePage(
-        isDark: widget.isDark,
-        toggleTheme: widget.toggleTheme,
-      ),
+      const HomePage(),
       FavoritesPage(
-        userId: FirebaseAuth.instance.currentUser!.uid,
-        isDark: widget.isDark,
-        toggleTheme: widget.toggleTheme,
+       // userId: FirebaseAuth.instance.currentUser!.uid,
       ),
-      DiscountsPage(
-        isDark: widget.isDark,
-        toggleTheme: widget.toggleTheme,
-      ),
-      ProfilePage(
-        isDark: widget.isDark,
-        toggleTheme: widget.toggleTheme,
-      ),
+      const ProfilePage(),
+      const DiscountsPage(),
     ];
   }
 

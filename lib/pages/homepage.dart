@@ -8,14 +8,7 @@ import 'package:felamhafinal/pages/search_page.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const HomePage({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _DiscoverPlacesHomeState();

@@ -3,14 +3,7 @@ import 'package:felamhafinal/pages/login_page.dart';
 import 'package:flutter/material.dart';
 
 class LogoScreen extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const LogoScreen({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const LogoScreen({super.key});
 
   @override
   State<LogoScreen> createState() => _LogoScreenState();
@@ -26,10 +19,7 @@ class _LogoScreenState extends State<LogoScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => LoginScreen(
-            isDark: widget.isDark,
-            toggleTheme: widget.toggleTheme,
-          ),
+          builder: (context) => const LoginScreen(),
         ),
       );
     });
@@ -38,9 +28,7 @@ class _LogoScreenState extends State<LogoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: widget.isDark
-          ? const Color(0xFF1E1E1E)
-          : const Color.fromARGB(255, 253, 244, 233),
+      backgroundColor: const Color(0xFF1E1E1E),
       body: Center(
         child: ClipOval(
           child: Image.asset(

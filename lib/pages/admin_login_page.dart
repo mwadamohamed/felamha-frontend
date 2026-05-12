@@ -3,14 +3,7 @@ import 'package:felamhafinal/constants.dart';
 import 'admin_dashboard_page.dart';
 
 class AdminLoginPage extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const AdminLoginPage({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const AdminLoginPage({super.key});
 
   @override
   State<AdminLoginPage> createState() => _AdminLoginPageState();
@@ -28,10 +21,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => AdminDashboardPage(
-            isDark: widget.isDark,
-            toggleTheme: widget.toggleTheme,
-          ),
+          builder: (_) => const AdminDashboardPage(),
         ),
       );
     } else {
@@ -44,11 +34,11 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
-        title: const Text('Admin Login'),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        foregroundColor: Theme.of(context).appBarTheme.foregroundColor,
+        title: const Text('Admin Login', style: TextStyle(color: Colors.white)),
+        backgroundColor: const Color(0xFF1E1E1E),
+        foregroundColor: Colors.white,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -57,26 +47,38 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
           children: [
             TextField(
               controller: _emailController,
-              decoration: InputDecoration(
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
                 labelText: 'Email',
-                border: Theme.of(context).inputDecorationTheme.border,
-                enabledBorder: Theme.of(context).inputDecorationTheme.enabledBorder,
-                focusedBorder: Theme.of(context).inputDecorationTheme.focusedBorder,
+                labelStyle: TextStyle(color: Colors.white54),
+                border: OutlineInputBorder(),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.white54),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
+                ),
                 filled: true,
-                fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+                fillColor: Color(0xFF2A2A2A),
               ),
               keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _passwordController,
-              decoration: InputDecoration(
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
                 labelText: 'Password',
-                border: Theme.of(context).inputDecorationTheme.border,
-                enabledBorder: Theme.of(context).inputDecorationTheme.enabledBorder,
-                focusedBorder: Theme.of(context).inputDecorationTheme.focusedBorder,
+                labelStyle: TextStyle(color: Colors.white54),
+                border: OutlineInputBorder(),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.white54),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
+                ),
                 filled: true,
-                fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+                fillColor: Color(0xFF2A2A2A),
               ),
               obscureText: true,
             ),
@@ -84,12 +86,12 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
             ElevatedButton(
               onPressed: _isLoading ? null : _login,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).primaryColor,
-                foregroundColor: Colors.black,
+                backgroundColor: const Color.fromARGB(255, 208, 165, 125),
+                foregroundColor: Colors.white,
                 minimumSize: const Size(double.infinity, 50),
               ),
               child: _isLoading
-                  ? const CircularProgressIndicator()
+                  ? const CircularProgressIndicator(color: Colors.white)
                   : const Text('Login'),
             ),
           ],

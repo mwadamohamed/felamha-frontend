@@ -57,14 +57,7 @@ class SettingsTile extends StatelessWidget {
 }
 
 class SettingsPage extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> onThemeChanged;
-
-  const SettingsPage({
-    super.key,
-    required this.isDark,
-    required this.onThemeChanged,
-  });
+  const SettingsPage({super.key});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -131,24 +124,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   builder: (context) => const ChangePasswordScreen(),
                 ),
               );
-            },
-          ),
-          _buildDivider(),
-
-          SettingsTile(
-            title: 'Theme',
-            subtitle: widget.isDark ? 'Dark' : 'Light',
-            leadingIcon: widget.isDark ? CupertinoIcons.moon_fill : CupertinoIcons.sun_max_fill,
-            iconColor: _kAccentColor,
-            trailing: Switch(
-              value: widget.isDark,
-              onChanged: (value) {
-                widget.onThemeChanged(!widget.isDark);
-              },
-              activeThumbColor: _kAccentColor,
-            ),
-            onTap: () {
-              widget.onThemeChanged(!widget.isDark);
             },
           ),
           _buildDivider(),

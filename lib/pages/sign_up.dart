@@ -6,14 +6,7 @@ import 'package:felamhafinal/pages/homepage.dart';
 import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const SignUpScreen({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const SignUpScreen({super.key});
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -77,10 +70,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => MainNavigationPage(
-            isDark: widget.isDark,
-            toggleTheme: widget.toggleTheme,
-          ),
+          builder: (context) => const MainNavigationPage(),
         ),
       );
     } on FirebaseAuthException catch (e) {
@@ -292,10 +282,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       Center(
                         child: TextButton(
                           onPressed: () => Navigator.pushReplacement(context,  MaterialPageRoute(
-                              builder: (_) => LoginScreen(
-                                isDark: widget.isDark,
-                                toggleTheme: widget.toggleTheme,
-                              ),
+                              builder: (_) => const LoginScreen(),
                             ),
 
                           ),

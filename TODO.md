@@ -1,23 +1,28 @@
-# TODO: Implement Dark and Light Themes with Settings Switch
+# COMPLETED: Removed Dark/Light Theme Toggle - App Now Uses Dark Mode Permanently
 
-## Information Gathered
-- main.dart: Stateful MyApp with theme management implemented.
-- settings_app.dart: Theme switch UI added to ACCOUNT & PERSONALIZATION section.
-- Many pages updated to use Theme.of(context) instead of hardcoded colors.
-- profile_page.dart, edit_profile.dart, homepage.dart, search_page.dart updated.
-- Other pages may still have hardcoded themes.
+## Changes Made
+- ✅ Removed theme toggle functionality completely
+- ✅ Modified main.dart to use only dark theme permanently
+- ✅ Removed isDark and toggleTheme parameters from all pages
+- ✅ Removed theme toggle switch from settings page
+- ✅ Removed theme toggle buttons from all admin pages
+- ✅ Updated all navigation to not pass theme parameters
+- ✅ App now uses dark theme colors permanently: Color(0xFF1E1E1E), amber[200]
 
-## Plan
-1. ✅ Modify main.dart to make MyApp stateful with theme state management (bool isDark, ThemeData light/dark).
-2. ✅ Add theme switch UI to settings_app.dart in the ACCOUNT & PERSONALIZATION section.
-3. 🔄 Update all pages to remove local ThemeData and use inherited theme.
-4. 🔄 Update navigation to pass theme params (isDark, toggleTheme) to pages that need them.
-5. 🔄 Ensure theme persists (optional: add shared preferences for persistence).
+## Files Modified
+- lib/main.dart: Removed theme state management, now uses only dark theme
+- lib/pages/logo.dart: Removed theme parameters
+- lib/pages/login_page.dart: Removed theme parameters and navigation updates
+- lib/pages/sign_up.dart: Removed theme parameters and navigation updates
+- lib/pages/main_navigation_page.dart: Removed theme parameters
+- lib/pages/homepage.dart: Removed theme parameters
+- lib/pages/profile_page.dart: Removed theme parameters and settings navigation
+- lib/pages/settings_app.dart: Removed theme toggle switch
+- lib/pages/favourites.dart: Removed theme parameters and toggle button
+- lib/pages/discounts_page.dart: Removed theme parameters and toggle button
+- All admin pages: Removed theme parameters and toggle buttons
 
-## Dependent Files to be Edited
-- ✅ lib/main.dart
-- ✅ lib/pages/settings_app.dart
-- 🔄 lib/pages/login_page.dart (already uses theme colors)
+The app now permanently uses dark mode with the specified colors.
 - 🔄 lib/pages/sign_up.dart (already uses theme colors)
 - ✅ lib/pages/edit_profile.dart
 - 🔄 lib/pages/Change_password.dart

@@ -6,14 +6,7 @@ import 'admin_users_page.dart';
 import 'admin_reviews_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const AdminDashboardPage({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const AdminDashboardPage({super.key});
 
   @override
   State<AdminDashboardPage> createState() => _AdminDashboardPageState();
@@ -35,11 +28,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   Future<void> _fetchStats() async {
     final firestore = FirebaseFirestore.instance;
 
-    // Places stats
     final placesSnapshot = await firestore.collection('places').get();
+
     _placesCount = placesSnapshot.docs.length;
 
-    // Restaurants and cafes
     int restaurants = 0;
     int cafes = 0;
     for (var doc in placesSnapshot.docs) {
@@ -50,11 +42,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     _restaurantsCount = restaurants;
     _cafesCount = cafes;
 
-    // Users
     final usersSnapshot = await firestore.collection('users').get();
     _usersCount = usersSnapshot.docs.length;
 
-    // Reviews
     final reviewsSnapshot = await firestore.collection('reviews').get();
     _reviewsCount = reviewsSnapshot.docs.length;
 
@@ -64,17 +54,21 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
-        title: const Text('Admin Dashboard'),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        foregroundColor: Theme.of(context).appBarTheme.foregroundColor,
-        actions: [
-          IconButton(
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () => widget.toggleTheme(!widget.isDark),
+        automaticallyImplyLeading: false,
+        title: const Text(
+          'Admin Dashboard',
+          style: TextStyle(color: Colors.white),
+        ),
+        backgroundColor: const Color(0xFF1E1E1E),
+        foregroundColor: Colors.white,
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu, color: Colors.white),
+            onPressed: () => Scaffold.of(context).openDrawer(),
           ),
-        ],
+        ),
       ),
       drawer: _buildDrawer(),
       body: Padding(
@@ -84,7 +78,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           children: [
             const Text(
               'Statistics',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -109,28 +107,23 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   Widget _buildStatCard(String title, String value, IconData icon) {
     return Card(
-      color: Theme.of(context).cardColor,
+      color: const Color(0xFF2A2A2A),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 40, color: Theme.of(context).primaryColor),
+            Icon(icon, size: 40, color: const Color.fromARGB(255, 208, 165, 125)),
             const SizedBox(height: 8),
             Text(
               value,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
+                color: Colors.white,
               ),
             ),
-            Text(
-              title,
-              style: TextStyle(
-                color: Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.7),
-              ),
-            ),
+            Text(title, style: const TextStyle(color: Colors.white54)),
           ],
         ),
       ),
@@ -139,95 +132,75 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   Widget _buildDrawer() {
     return Drawer(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: const Color(0xFF1E1E1E),
       child: ListView(
         children: [
-          DrawerHeader(
+          const DrawerHeader(
             decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor,
+              color: Color.fromARGB(255, 208, 165, 125),
             ),
-            child: const Text(
+            child: Text(
               'Admin Panel',
               style: TextStyle(
-                color: Colors.black,
+                color: Colors.white,
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.dashboard),
-            title: const Text('Dashboard'),
+            leading: const Icon(Icons.dashboard, color: Colors.white),
+            title: const Text('Dashboard', style: TextStyle(color: Colors.white)),
             onTap: () => Navigator.pop(context),
           ),
           ListTile(
-            leading: const Icon(Icons.place),
-            title: const Text('Places'),
+            leading: const Icon(Icons.place, color: Colors.white),
+            title: const Text('Places', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => AdminPlacesPage(
-                    isDark: widget.isDark,
-                    toggleTheme: widget.toggleTheme,
-                  ),
-                ),
+                MaterialPageRoute(builder: (_) => const AdminPlacesPage()),
               );
             },
           ),
           ListTile(
-            leading: const Icon(Icons.discount),
-            title: const Text('Discounts'),
+            leading: const Icon(Icons.discount, color: Colors.white),
+            title: const Text('Discounts', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => AdminDiscountsPage(
-                    isDark: widget.isDark,
-                    toggleTheme: widget.toggleTheme,
-                  ),
-                ),
+                MaterialPageRoute(builder: (_) => const AdminDiscountsPage()),
               );
             },
           ),
           ListTile(
-            leading: const Icon(Icons.people),
-            title: const Text('Users'),
+            leading: const Icon(Icons.people, color: Colors.white),
+            title: const Text('Users', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => AdminUsersPage(
-                    isDark: widget.isDark,
-                    toggleTheme: widget.toggleTheme,
-                  ),
-                ),
+                MaterialPageRoute(builder: (_) => const AdminUsersPage()),
               );
             },
           ),
           ListTile(
-            leading: const Icon(Icons.reviews),
-            title: const Text('Reviews'),
+            leading: const Icon(Icons.reviews, color: Colors.white),
+            title: const Text('Reviews', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => AdminReviewsPage(
-                    isDark: widget.isDark,
-                    toggleTheme: widget.toggleTheme,
-                  ),
-                ),
+                MaterialPageRoute(builder: (_) => const AdminReviewsPage()),
               );
             },
           ),
-          const Divider(),
+          const Divider(color: Colors.white24),
           ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('Logout'),
+            leading: const Icon(Icons.logout, color: Colors.redAccent),
+            title: const Text('Logout', style: TextStyle(color: Colors.redAccent)),
             onTap: () => Navigator.of(context).popUntil((route) => route.isFirst),
           ),
         ],

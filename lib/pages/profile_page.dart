@@ -5,48 +5,38 @@ import 'package:felamhafinal/pages/login_page.dart';
 import 'package:felamhafinal/pages/settings_app.dart';
 import 'package:flutter/material.dart';
 
-class ProfilePage extends StatelessWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
+const Color _accent = Color.fromARGB(255, 208, 165, 125);
 
-  const ProfilePage({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final String uid = FirebaseAuth.instance.currentUser!.uid;
 
     return Scaffold(
+      backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).appBarTheme.foregroundColor),
-          onPressed: () => Navigator.pop(context),
-        ),
+        automaticallyImplyLeading: false,
         centerTitle: true,
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        backgroundColor: const Color(0xFF1E1E1E),
         elevation: 0,
-        title: Text(
+        title: const Text(
           'Profile',
           style: TextStyle(
-            color: Theme.of(context).appBarTheme.foregroundColor,
+            color: Colors.white,
             fontSize: 30,
             fontWeight: FontWeight.bold,
           ),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.settings, color: Theme.of(context).primaryColor, size: 30),
+            icon: const Icon(Icons.settings, color: _accent, size: 30),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => SettingsPage(
-                    onThemeChanged: toggleTheme,
-                    isDark: isDark,
-                  ),
+                  builder: (context) => const SettingsPage(),
                 ),
               );
             },
@@ -61,16 +51,16 @@ class ProfilePage extends StatelessWidget {
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-              child: CircularProgressIndicator(color: Theme.of(context).primaryColor),
+            return const Center(
+              child: CircularProgressIndicator(color: _accent),
             );
           }
 
           if (!snapshot.hasData || !snapshot.data!.exists) {
-            return Center(
+            return const Center(
               child: Text(
                 'User data not found',
-                style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
+                style: TextStyle(color: Colors.white),
               ),
             );
           }
@@ -86,23 +76,23 @@ class ProfilePage extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(20.0),
-                  color: Theme.of(context).scaffoldBackgroundColor,
+                  color: const Color(0xFF1E1E1E),
                   child: Column(
                     children: [
-
                       CircleAvatar(
                         radius: 60,
-                        backgroundColor: Theme.of(context).primaryColor,
+                        backgroundColor: _accent,
                         child: CircleAvatar(
                           radius: 58,
                           backgroundColor: Colors.grey.shade800,
-                          backgroundImage:
-                              photoURL.isNotEmpty ? NetworkImage(photoURL) : null,
+                          backgroundImage: photoURL.isNotEmpty
+                              ? NetworkImage(photoURL)
+                              : null,
                           child: photoURL.isEmpty
-                              ? Icon(
+                              ? const Icon(
                                   Icons.person,
                                   size: 60,
-                                  color: Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.6),
+                                  color: Colors.white54,
                                 )
                               : null,
                         ),
@@ -112,8 +102,8 @@ class ProfilePage extends StatelessWidget {
 
                       Text(
                         fullname,
-                        style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
                         ),
@@ -123,7 +113,7 @@ class ProfilePage extends StatelessWidget {
 
                       Text(
                         email,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.grey,
                           fontSize: 16,
                         ),
@@ -166,10 +156,7 @@ class ProfilePage extends StatelessWidget {
                           Navigator.pushAndRemoveUntil(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => LoginScreen(
-                                isDark: isDark,
-                                toggleTheme: toggleTheme,
-                              ),
+                              builder: (context) => const LoginScreen(),
                             ),
                             (route) => false,
                           );
@@ -186,7 +173,8 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileTile(BuildContext context, {
+  Widget _buildProfileTile(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required VoidCallback onTap,
@@ -194,26 +182,26 @@ class ProfilePage extends StatelessWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        color: const Color(0xFF2A2A2A),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Theme.of(context).primaryColor.withOpacity(0.1)),
+        border: Border.all(color: _accent.withOpacity(0.1)),
       ),
       child: ListTile(
         leading: Icon(
           icon,
-          color: isLogout ? Colors.redAccent : Theme.of(context).primaryColor,
+          color: isLogout ? Colors.redAccent : _accent,
         ),
         title: Text(
           title,
           style: TextStyle(
-            color: isLogout ? Colors.redAccent : Theme.of(context).primaryColor,
+            color: isLogout ? Colors.redAccent : _accent,
             fontWeight: FontWeight.w500,
           ),
         ),
         trailing: Icon(
           Icons.arrow_forward_ios,
           size: 16,
-          color: Theme.of(context).primaryColor.withOpacity(0.5),
+          color: _accent.withOpacity(0.5),
         ),
         onTap: onTap,
         contentPadding:

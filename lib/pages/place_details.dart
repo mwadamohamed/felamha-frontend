@@ -14,41 +14,30 @@ class PlaceDetailsPage extends StatefulWidget {
 class _PlaceDetailsPageState extends State<PlaceDetailsPage>
     with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
 
-
   final Color primaryDarkBackground = const Color(0xFF1E1E1E);
   final Color primaryTextColor = const Color(0xFFF0F0F0);
   final Color highlightColor = const Color.fromARGB(255, 208, 165, 125);
-
 
   bool isLoading = true;
   bool isFav = false;
   int currentImageIndex = 0;
 
-
   late TabController _tabController;
   late PageController _pageController;
 
-
-  
   Map<String, dynamic>? placeData;
   List<Map<String, dynamic>> discounts = [];
   List<Map<String, dynamic>> reviews = [];
   double averageRating = 0.0;
 
-
   @override
   void initState() {
     super.initState();
-
     _tabController = TabController(length: 3, vsync: this);
     _pageController = PageController();
-
-    
     _loadPlaceData();
     _checkIfFavorite();
-
   }
-
 
   @override
   void dispose() {
@@ -57,11 +46,8 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
     super.dispose();
   }
 
-
-
   Future<void> _loadPlaceData() async {
     try {
-
       final placeDoc = await FirebaseFirestore.instance
           .collection('placeDetails')
           .doc(widget.placeId)
@@ -72,7 +58,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
           placeData = placeDoc.data()!;
         });
 
-        
         final discountsSnapshot = await FirebaseFirestore.instance
             .collection('discounts')
             .where('placeId', isEqualTo: widget.placeId)
@@ -84,7 +69,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
               .toList();
         });
 
-       
         await _loadReviews();
       }
     } catch (e) {
@@ -95,9 +79,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
       });
     }
   }
-
-
-
 
   Future<void> _loadReviews() async {
     try {
@@ -113,8 +94,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
           reviews = reviewsSnapshot.docs
               .map((doc) => {'id': doc.id, ...doc.data()})
               .toList();
-          
-         
+
           if (reviews.isNotEmpty) {
             double total = 0;
             for (var review in reviews) {
@@ -128,8 +108,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
       print('Error loading reviews: $e');
     }
   }
-
-
 
   Future<void> _checkIfFavorite() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -148,8 +126,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
     }
   }
 
-
-
   Future<void> toggleFavorite() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -160,20 +136,27 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
 
     final userDoc = await userRef.get();
 
+    List<dynamic> favorites = [];
     if (userDoc.exists) {
-      List<dynamic> favorites = userDoc.data()!['favourites'] as List<dynamic>? ?? [];
-      
-      setState(() {
-        isFav = !isFav;
-        if (isFav) {
+      favorites = List<dynamic>.from(
+        userDoc.data()!['favourites'] as List<dynamic>? ?? []
+      );
+    }
+
+    setState(() {
+      isFav = !isFav;
+      if (isFav) {
+        if (!favorites.contains(widget.placeId)) {
           favorites.add(widget.placeId);
-        } else {
-          favorites.remove(widget.placeId);
         }
-      });
+      } else {
+        favorites.remove(widget.placeId);
+      }
+    });
 
-      await userRef.update({'favourites': favorites});
+    await userRef.update({'favourites': favorites});
 
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.black87,
@@ -186,38 +169,30 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
     }
   }
 
-
-
   void changeImage(int index) {
     setState(() {
       currentImageIndex = index;
     });
   }
 
-
   String _formatTimestamp(dynamic timestamp) {
     if (timestamp == null) return 'Unknown date';
-    
     try {
       DateTime dateTime;
-      
       if (timestamp is Timestamp) {
         dateTime = timestamp.toDate();
       } else {
         return timestamp.toString();
       }
-      
       final day = dateTime.day.toString().padLeft(2, '0');
       final month = _getMonthName(dateTime.month);
       final year = dateTime.year.toString();
-      
       return '$day $month $year';
     } catch (e) {
       print('Error formatting timestamp: $e');
       return 'Invalid date';
     }
   }
-
 
   String _getMonthName(int month) {
     const months = [
@@ -227,19 +202,16 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
     return months[month - 1];
   }
 
-
   @override
   bool get wantKeepAlive => true;
-
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
 
-
     if (isLoading) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      return Scaffold(
+        backgroundColor: const Color(0xFF1E1E1E),
         body: const Center(
           child: CircularProgressIndicator(
             color: Color.fromARGB(255, 208, 165, 125),
@@ -247,8 +219,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
         ),
       );
     }
-
-
 
     if (placeData == null) {
       return Scaffold(
@@ -260,19 +230,17 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
             onPressed: () => Navigator.pop(context),
           ),
         ),
-        body: Center(
+        body: const Center(
           child: Text(
             'Place not found',
             style: TextStyle(
-              color: Theme.of(context).textTheme.bodyLarge?.color,
+              color: Color(0xFFF0F0F0),
               fontSize: 18,
             ),
           ),
         ),
       );
     }
-
-
 
     final images = List<String>.from(placeData!['images'] ?? []);
     final name = placeData!['name'] ?? 'Unknown Place';
@@ -285,7 +253,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
             ? [rawFeatures]
             : [];
     final openHours = placeData!['openHours']?.toString() ?? '';
-
 
     return Scaffold(
       backgroundColor: primaryDarkBackground,
@@ -327,16 +294,14 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                                   );
                                 },
                               ),
-
-
                               Container(
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     begin: Alignment.bottomCenter,
                                     end: Alignment.center,
                                     colors: [
-                                      Theme.of(context).scaffoldBackgroundColor,
-                                      Theme.of(context).scaffoldBackgroundColor.withOpacity(0.0),
+                                      const Color(0xFF1E1E1E),
+                                      const Color(0xFF1E1E1E).withOpacity(0.0),
                                     ],
                                     stops: const [0.0, 0.7],
                                   ),
@@ -344,8 +309,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                               ),
                             ],
                           )
-
-
                         else
                           Container(
                             color: Colors.grey[800],
@@ -357,9 +320,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                               ),
                             ),
                           ),
-
-
-                        
                         Positioned(
                           top: MediaQuery.of(context).padding.top + 12,
                           right: 16,
@@ -374,9 +334,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                               ),
                               child: IconButton(
                                 icon: Icon(
-                                  isFav
-                                      ? Icons.favorite
-                                      : Icons.favorite_border,
+                                  isFav ? Icons.favorite : Icons.favorite_border,
                                   color: isFav ? Colors.red : Colors.white,
                                   size: 22,
                                 ),
@@ -393,8 +351,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                 leading: Container(),
               ),
 
-
-
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -402,18 +358,14 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 16),
-
-
                       Text(
                         name,
-                        style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                        style: const TextStyle(
+                          color: Color(0xFFF0F0F0),
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
-
                       const SizedBox(height: 8),
                       Row(
                         children: [
@@ -432,7 +384,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                             Text(
                               '${averageRating.toStringAsFixed(1)} Rating',
                               style: TextStyle(
-                                color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+                                color: const Color(0xFFF0F0F0).withOpacity(0.7),
                                 fontSize: 14,
                               ),
                             ),
@@ -440,17 +392,13 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                             Text(
                               'No ratings yet',
                               style: TextStyle(
-                                color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+                                color: const Color(0xFFF0F0F0).withOpacity(0.7),
                                 fontSize: 14,
                               ),
                             ),
                         ],
                       ),
-
-
                       const SizedBox(height: 24),
-
-
                       if (images.isNotEmpty)
                         SizedBox(
                           height: 90,
@@ -484,7 +432,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                                       ),
                                     ],
                                   ),
-                                  
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(12),
                                     child: Image.network(
@@ -507,10 +454,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                             },
                           ),
                         ),
-
-
                       const SizedBox(height: 28),
-
                       SizedBox(
                         height: 40,
                         child: TabBar(
@@ -522,21 +466,18 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                               curve: Curves.easeInOut,
                             );
                           },
-
                           indicatorColor: highlightColor,
                           labelColor: highlightColor,
                           unselectedLabelColor:
-                              Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+                              const Color(0xFFF0F0F0).withOpacity(0.7),
                           tabs: const [
                             Tab(text: 'Description'),
                             Tab(text: 'Discounts'),
                             Tab(text: 'Reviews'),
                           ],
-                          overlayColor: WidgetStateProperty.all(
-                              Colors.transparent),
+                          overlayColor: WidgetStateProperty.all(Colors.transparent),
                         ),
                       ),
-
                       SizedBox(
                         height: _getPageViewHeight(context),
                         child: PageView(
@@ -544,9 +485,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                           onPageChanged: (index) {
                             _tabController.animateTo(index);
                           },
-                          
-                          
-                            children: [
+                          children: [
                             SingleChildScrollView(
                               physics: const BouncingScrollPhysics(),
                               child: _buildDescriptionSection(
@@ -574,7 +513,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
             ],
           ),
 
-        //back
+          // back button
           Positioned(
             top: MediaQuery.of(context).padding.top + 12,
             left: 16,
@@ -605,7 +544,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
     return MediaQuery.of(context).size.height * 0.5;
   }
 
-
   Widget _buildDescriptionSection({
     required String description,
     required List<String> features,
@@ -618,22 +556,16 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 12),
-
           Text(
             description,
             style: TextStyle(
-              color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.8),
+              color: const Color(0xFFF0F0F0).withOpacity(0.8),
               fontSize: 16,
               height: 1.5,
             ),
           ),
           const SizedBox(height: 20),
-          
-
-        
           _buildInfoRow(Icons.location_on, location),
-          
-          
           if (openHours.isNotEmpty) ...[
             _buildInfoRow(Icons.access_time, 'Opening Hours'),
             const SizedBox(height: 8),
@@ -642,14 +574,12 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
               child: Text(
                 openHours,
                 style: TextStyle(
-                  color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+                  color: const Color(0xFFF0F0F0).withOpacity(0.7),
                   fontSize: 14,
                 ),
               ),
             ),
           ],
-          
-          
           if (features.isNotEmpty) ...[
             const SizedBox(height: 16),
             _buildInfoRow(Icons.check_circle, 'Features'),
@@ -662,16 +592,13 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                   children: [
                     Text(
                       '• ',
-                      style: TextStyle(
-                        color: highlightColor,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: highlightColor, fontSize: 14),
                     ),
                     Expanded(
                       child: Text(
                         feature,
                         style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.8),
+                          color: const Color(0xFFF0F0F0).withOpacity(0.8),
                           fontSize: 14,
                         ),
                       ),
@@ -692,14 +619,13 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 16),
-          
           if (discounts.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 20),
               child: Text(
                 'No discounts available',
                 style: TextStyle(
-                  color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6),
+                  color: const Color(0xFFF0F0F0).withOpacity(0.6),
                   fontSize: 16,
                 ),
               ),
@@ -708,7 +634,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
             for (var discount in discounts)
               _buildDiscountCard(
                 discount['details']?.toString() ?? 'Discount',
-                discount['validUntil'] != null 
+                discount['validUntil'] != null
                     ? 'Valid until: ${_formatTimestamp(discount['validUntil'])}'
                     : 'No expiration date',
               ),
@@ -717,36 +643,32 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
     );
   }
 
-
   Widget _buildReviewsSection() {
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              
-              Text(
+              const Text(
                 'Reviews',
                 style: TextStyle(
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                  color: Color(0xFFF0F0F0),
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              
-              
               if (reviews.isNotEmpty)
                 TextButton(
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => ReviewPage(placeId: widget.placeId)),
+                        builder: (context) =>
+                            ReviewPage(placeId: widget.placeId),
+                      ),
                     );
                   },
                   child: Text(
@@ -756,10 +678,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                 ),
             ],
           ),
-
-
           const SizedBox(height: 16),
-          
           if (reviews.isEmpty)
             _buildNoReviewsSection()
           else
@@ -779,22 +698,16 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
           decoration: BoxDecoration(
             color: primaryDarkBackground.withOpacity(0.3),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: highlightColor.withOpacity(0.2),
-            ),
+            border: Border.all(color: highlightColor.withOpacity(0.2)),
           ),
           child: Column(
             children: [
-              Icon(
-                Icons.reviews_outlined,
-                color: highlightColor,
-                size: 48,
-              ),
+              Icon(Icons.reviews_outlined, color: highlightColor, size: 48),
               const SizedBox(height: 16),
-              Text(
+              const Text(
                 'No reviews yet',
                 style: TextStyle(
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                  color: Color(0xFFF0F0F0),
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -803,7 +716,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
               Text(
                 'Be the first to share your experience!',
                 style: TextStyle(
-                  color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+                  color: const Color(0xFFF0F0F0).withOpacity(0.7),
                   fontSize: 14,
                 ),
                 textAlign: TextAlign.center,
@@ -814,11 +727,11 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => ReviewPage(placeId: widget.placeId),
+                      builder: (context) =>
+                          ReviewPage(placeId: widget.placeId),
                     ),
                   );
                 },
-                
                 style: ElevatedButton.styleFrom(
                   backgroundColor: highlightColor,
                   foregroundColor: Colors.white,
@@ -830,7 +743,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                     vertical: 12,
                   ),
                 ),
-                
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -873,18 +785,18 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                   ),
                 );
               }
-              
-              final userData = snapshot.data?.data() as Map<String, dynamic>?;
+              final userData =
+                  snapshot.data?.data() as Map<String, dynamic>?;
               final userName = userData?['fullname'] ?? 'Unknown User';
               final userPhotoUrl = userData?['photoURL']?.toString();
-              final rating = (review['rating'] as num?)?.toDouble() ?? 0.0;
-              
+              final rating =
+                  (review['rating'] as num?)?.toDouble() ?? 0.0;
               return _buildReviewCard(
                 userName,
                 userPhotoUrl,
                 rating,
                 review['comment']?.toString() ?? '',
-                review['createdAt'] != null 
+                review['createdAt'] != null
                     ? _formatTimestamp(review['createdAt'])
                     : '',
               );
@@ -894,37 +806,33 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
     );
   }
 
-
-
   Widget _buildInfoRow(IconData icon, String text) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start, 
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2), 
-          child: Icon(icon, color: highlightColor, size: 20),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Text(
-              text,
-              style: TextStyle(
-                color: primaryTextColor.withOpacity(0.8),
-                fontSize: 16,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(icon, color: highlightColor, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: primaryTextColor.withOpacity(0.8),
+                  fontSize: 16,
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
-}
-
-
+        ],
+      ),
+    );
+  }
 
   Widget _buildDiscountCard(String title, String subtitle) {
     return Container(
@@ -941,14 +849,13 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
         children: [
           Row(
             children: [
-              Icon(Icons.local_offer_outlined,
-                  color: highlightColor, size: 20),
+              Icon(Icons.local_offer_outlined, color: highlightColor, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   title,
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                  style: const TextStyle(
+                    color: Color(0xFFF0F0F0),
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -962,7 +869,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
             child: Text(
               subtitle,
               style: TextStyle(
-                color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+                color: const Color(0xFFF0F0F0).withOpacity(0.7),
                 fontSize: 14,
               ),
             ),
@@ -987,7 +894,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
         children: [
           Row(
             children: [
-              
               Container(
                 width: 40,
                 height: 40,
@@ -1008,11 +914,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                       : null,
                 ),
                 child: photoUrl == null || photoUrl.isEmpty
-                    ? Icon(
-                        Icons.person,
-                        color: highlightColor,
-                        size: 24,
-                      )
+                    ? Icon(Icons.person, color: highlightColor, size: 24)
                     : null,
               ),
               const SizedBox(width: 12),
@@ -1022,8 +924,8 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                   children: [
                     Text(
                       name,
-                      style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                      style: const TextStyle(
+                        color: Color(0xFFF0F0F0),
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
                       ),
@@ -1031,13 +933,12 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.star,
-                            color: Colors.amber, size: 16),
+                        const Icon(Icons.star, color: Colors.amber, size: 16),
                         const SizedBox(width: 4),
                         Text(
                           rating.toStringAsFixed(1),
                           style: TextStyle(
-                            color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.8),
+                            color: const Color(0xFFF0F0F0).withOpacity(0.8),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -1045,7 +946,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
                           Text(
                             '• $date',
                             style: TextStyle(
-                              color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6),
+                              color: const Color(0xFFF0F0F0).withOpacity(0.6),
                               fontSize: 12,
                             ),
                           ),
@@ -1060,7 +961,7 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage>
           Text(
             comment,
             style: TextStyle(
-              color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.8),
+              color: const Color(0xFFF0F0F0).withOpacity(0.8),
             ),
           ),
         ],

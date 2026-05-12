@@ -4,14 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 
 class AdminPlacesPage extends StatefulWidget {
-  final bool isDark;
-  final ValueChanged<bool> toggleTheme;
-
-  const AdminPlacesPage({
-    super.key,
-    required this.isDark,
-    required this.toggleTheme,
-  });
+  const AdminPlacesPage({super.key});
 
   @override
   State<AdminPlacesPage> createState() => _AdminPlacesPageState();
@@ -62,7 +55,7 @@ class _AdminPlacesPageState extends State<AdminPlacesPage> {
     setState(() => _isLoading = true);
 
     try {
-      await _firestore.collection('places').add({
+      await _firestore.collection('placeDetails').add({
         'name': _nameController.text,
         'category': _categoryController.text,
         'LocationText': _locationController.text,
@@ -94,7 +87,7 @@ class _AdminPlacesPageState extends State<AdminPlacesPage> {
 
   Future<void> _deletePlace(String placeId) async {
     try {
-      await _firestore.collection('places').doc(placeId).delete();
+      await _firestore.collection('placeDetails').doc(placeId).delete();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Place deleted')),
       );
@@ -108,23 +101,17 @@ class _AdminPlacesPageState extends State<AdminPlacesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
-        title: const Text('Manage Places'),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        foregroundColor: Theme.of(context).appBarTheme.foregroundColor,
-        actions: [
-          IconButton(
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () => widget.toggleTheme(!widget.isDark),
-          ),
-        ],
+        title: const Text('Manage Places', style: TextStyle(color: Colors.white)),
+        backgroundColor: const Color(0xFF1E1E1E),
+        foregroundColor: Colors.white,
       ),
       body: Column(
         children: [
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: _firestore.collection('places').snapshots(),
+              stream: _firestore.collection('placeDetails').snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return Center(child: Text('Error: ${snapshot.error}'));
@@ -143,19 +130,19 @@ class _AdminPlacesPageState extends State<AdminPlacesPage> {
                     final data = place.data() as Map<String, dynamic>;
 
                     return Card(
-                      color: Theme.of(context).cardColor,
+                      color: const Color(0xFF2A2A2A),
                       margin: const EdgeInsets.all(8.0),
                       child: ListTile(
                         title: Text(
                           data['name'] ?? '',
-                          style: TextStyle(
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                          style: const TextStyle(
+                            color: Colors.white,
                           ),
                         ),
                         subtitle: Text(
                           '${data['category'] ?? ''} - ${data['LocationText'] ?? ''}',
                           style: TextStyle(
-                            color: Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.7),
+                            color: Colors.white54,
                           ),
                         ),
                         trailing: IconButton(
@@ -177,54 +164,78 @@ class _AdminPlacesPageState extends State<AdminPlacesPage> {
               children: [
                 const Text(
                   'Add New Place',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _nameController,
-                  decoration: InputDecoration(
+                  style: const TextStyle(color: Colors.white),
+                  decoration: const InputDecoration(
                     labelText: 'Name',
-                    border: Theme.of(context).inputDecorationTheme.border,
-                    enabledBorder: Theme.of(context).inputDecorationTheme.enabledBorder,
-                    focusedBorder: Theme.of(context).inputDecorationTheme.focusedBorder,
+                    labelStyle: TextStyle(color: Colors.white54),
+                    border: OutlineInputBorder(),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white54),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
+                    ),
                     filled: true,
-                    fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+                    fillColor: Color(0xFF2A2A2A),
                   ),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _categoryController,
-                  decoration: InputDecoration(
+                  style: const TextStyle(color: Colors.white),
+                  decoration: const InputDecoration(
                     labelText: 'Category',
-                    border: Theme.of(context).inputDecorationTheme.border,
-                    enabledBorder: Theme.of(context).inputDecorationTheme.enabledBorder,
-                    focusedBorder: Theme.of(context).inputDecorationTheme.focusedBorder,
+                    labelStyle: TextStyle(color: Colors.white54),
+                    border: OutlineInputBorder(),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white54),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
+                    ),
                     filled: true,
-                    fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+                    fillColor: Color(0xFF2A2A2A),
                   ),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _locationController,
-                  decoration: InputDecoration(
+                  style: const TextStyle(color: Colors.white),
+                  decoration: const InputDecoration(
                     labelText: 'Location',
-                    border: Theme.of(context).inputDecorationTheme.border,
-                    enabledBorder: Theme.of(context).inputDecorationTheme.enabledBorder,
-                    focusedBorder: Theme.of(context).inputDecorationTheme.focusedBorder,
+                    labelStyle: TextStyle(color: Colors.white54),
+                    border: OutlineInputBorder(),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white54),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
+                    ),
                     filled: true,
-                    fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+                    fillColor: Color(0xFF2A2A2A),
                   ),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _descriptionController,
-                  decoration: InputDecoration(
+                  style: const TextStyle(color: Colors.white),
+                  decoration: const InputDecoration(
                     labelText: 'Description',
-                    border: Theme.of(context).inputDecorationTheme.border,
-                    enabledBorder: Theme.of(context).inputDecorationTheme.enabledBorder,
-                    focusedBorder: Theme.of(context).inputDecorationTheme.focusedBorder,
+                    labelStyle: TextStyle(color: Colors.white54),
+                    border: OutlineInputBorder(),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white54),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
+                    ),
                     filled: true,
-                    fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+                    fillColor: Color(0xFF2A2A2A),
                   ),
                   maxLines: 3,
                 ),
@@ -235,6 +246,10 @@ class _AdminPlacesPageState extends State<AdminPlacesPage> {
                     const SizedBox(width: 16),
                     ElevatedButton(
                       onPressed: _pickImage,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color.fromARGB(255, 208, 165, 125),
+                        foregroundColor: Colors.white,
+                      ),
                       child: const Text('Add Image'),
                     ),
                   ],
@@ -243,12 +258,12 @@ class _AdminPlacesPageState extends State<AdminPlacesPage> {
                 ElevatedButton(
                   onPressed: _isLoading ? null : _addPlace,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).primaryColor,
-                    foregroundColor: Colors.black,
+                    backgroundColor: const Color.fromARGB(255, 208, 165, 125),
+                    foregroundColor: Colors.white,
                     minimumSize: const Size(double.infinity, 50),
                   ),
                   child: _isLoading
-                      ? const CircularProgressIndicator()
+                      ? const CircularProgressIndicator(color: Colors.white)
                       : const Text('Add Place'),
                 ),
               ],
