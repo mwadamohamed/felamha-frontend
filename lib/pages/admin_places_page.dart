@@ -242,7 +242,10 @@ class _AdminPlacesPageState extends State<AdminPlacesPage> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text('Images: ${_imageUrls.length}/4'),
+                  Text(
+  'Images: ${_imageUrls.length}/4',
+  style: const TextStyle(color: Colors.white),
+),
                     const SizedBox(width: 16),
                     ElevatedButton(
                       onPressed: _pickImage,

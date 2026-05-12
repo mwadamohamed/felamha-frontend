@@ -123,13 +123,40 @@ class FavoritesPage extends StatelessWidget {
                                         width: 56,
                                         height: 56,
                                         fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stackTrace) {
+                                          return Container(
+                                            width: 56,
+                                            height: 56,
+                                            color: Colors.grey[800],
+                                            child: const Icon(
+                                              Icons.broken_image,
+                                              color: Colors.white54,
+                                            ),
+                                          );
+                                        },
+                                        loadingBuilder: (context, child, loadingProgress) {
+                                          if (loadingProgress == null) return child;
+                                          return Container(
+                                            width: 56,
+                                            height: 56,
+                                            color: Colors.grey[800],
+                                            child: const Center(
+                                              child: CircularProgressIndicator(
+                                                color: Color.fromARGB(255, 208, 165, 125),
+                                                strokeWidth: 2,
+                                              ),
+                                            ),
+                                          );
+                                        },
                                       )
                                     : Container(
                                         width: 56,
                                         height: 56,
-                                        color: Colors.grey,
-                                        child: const Icon(Icons.photo,
-                                            color: Colors.white),
+                                        color: Colors.grey[800],
+                                        child: const Icon(
+                                          Icons.photo,
+                                          color: Colors.white54,
+                                        ),
                                       ),
                               ),
                               title: Text(
@@ -153,8 +180,11 @@ class FavoritesPage extends StatelessWidget {
                                   color: Color.fromARGB(255, 208, 165, 125),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.arrow_forward_ios,
-                                    size: 16, color: Colors.white),
+                                child: const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),

@@ -28,14 +28,15 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   Future<void> _fetchStats() async {
     final firestore = FirebaseFirestore.instance;
 
-    final placesSnapshot = await firestore.collection('places').get();
-
+    // ✅ غيرنا من 'places' لـ 'placeDetails'
+    final placesSnapshot = await firestore.collection('placeDetails').get();
     _placesCount = placesSnapshot.docs.length;
 
     int restaurants = 0;
     int cafes = 0;
     for (var doc in placesSnapshot.docs) {
-      final category = doc['category']?.toLowerCase();
+      final data = doc.data() as Map<String, dynamic>;
+      final category = data['category']?.toString().toLowerCase();
       if (category == 'restaurant') restaurants++;
       if (category == 'cafe') cafes++;
     }
@@ -49,6 +50,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     _reviewsCount = reviewsSnapshot.docs.length;
 
     setState(() {});
+  }
+
+  void _navigate(Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   @override
@@ -91,11 +96,36 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16,
                 children: [
-                  _buildStatCard('Total Places', _placesCount.toString(), Icons.place),
-                  _buildStatCard('Restaurants', _restaurantsCount.toString(), Icons.restaurant),
-                  _buildStatCard('Cafes', _cafesCount.toString(), Icons.local_cafe),
-                  _buildStatCard('Users', _usersCount.toString(), Icons.people),
-                  _buildStatCard('Reviews', _reviewsCount.toString(), Icons.reviews),
+                  _buildStatCard(
+                    'Total Places',
+                    _placesCount.toString(),
+                    Icons.place,
+                    onTap: () => _navigate(const AdminPlacesPage()),
+                  ),
+                  _buildStatCard(
+                    'Restaurants',
+                    _restaurantsCount.toString(),
+                    Icons.restaurant,
+                    onTap: () => _navigate(const AdminPlacesPage()),
+                  ),
+                  _buildStatCard(
+                    'Cafes',
+                    _cafesCount.toString(),
+                    Icons.local_cafe,
+                    onTap: () => _navigate(const AdminPlacesPage()),
+                  ),
+                  _buildStatCard(
+                    'Users',
+                    _usersCount.toString(),
+                    Icons.people,
+                    onTap: () => _navigate(const AdminUsersPage()),
+                  ),
+                  _buildStatCard(
+                    'Reviews',
+                    _reviewsCount.toString(),
+                    Icons.reviews,
+                    onTap: () => _navigate(const AdminReviewsPage()),
+                  ),
                 ],
               ),
             ),
@@ -105,26 +135,35 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon) {
-    return Card(
-      color: const Color(0xFF2A2A2A),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 40, color: const Color.fromARGB(255, 208, 165, 125)),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+  Widget _buildStatCard(String title, String value, IconData icon,
+      {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Card(
+        color: const Color(0xFF2A2A2A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon,
+                  size: 40, color: const Color.fromARGB(255, 208, 165, 125)),
+              const SizedBox(height: 8),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
-            ),
-            Text(title, style: const TextStyle(color: Colors.white54)),
-          ],
+              Text(title, style: const TextStyle(color: Colors.white54)),
+              const SizedBox(height: 8),
+              const Icon(Icons.arrow_forward_ios,
+                  size: 12, color: Colors.white38),
+            ],
+          ),
         ),
       ),
     );
@@ -150,7 +189,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           ),
           ListTile(
             leading: const Icon(Icons.dashboard, color: Colors.white),
-            title: const Text('Dashboard', style: TextStyle(color: Colors.white)),
+            title:
+                const Text('Dashboard', style: TextStyle(color: Colors.white)),
             onTap: () => Navigator.pop(context),
           ),
           ListTile(
@@ -158,21 +198,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             title: const Text('Places', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdminPlacesPage()),
-              );
+              _navigate(const AdminPlacesPage());
             },
           ),
           ListTile(
             leading: const Icon(Icons.discount, color: Colors.white),
-            title: const Text('Discounts', style: TextStyle(color: Colors.white)),
+            title:
+                const Text('Discounts', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdminDiscountsPage()),
-              );
+              _navigate(const AdminDiscountsPage());
             },
           ),
           ListTile(
@@ -180,28 +215,25 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             title: const Text('Users', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdminUsersPage()),
-              );
+              _navigate(const AdminUsersPage());
             },
           ),
           ListTile(
             leading: const Icon(Icons.reviews, color: Colors.white),
-            title: const Text('Reviews', style: TextStyle(color: Colors.white)),
+            title:
+                const Text('Reviews', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdminReviewsPage()),
-              );
+              _navigate(const AdminReviewsPage());
             },
           ),
           const Divider(color: Colors.white24),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.redAccent),
-            title: const Text('Logout', style: TextStyle(color: Colors.redAccent)),
-            onTap: () => Navigator.of(context).popUntil((route) => route.isFirst),
+            title: const Text('Logout',
+                style: TextStyle(color: Colors.redAccent)),
+            onTap: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
           ),
         ],
       ),
