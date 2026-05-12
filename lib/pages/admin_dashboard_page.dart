@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'admin_add_place_page.dart';
 import 'admin_places_page.dart';
-import 'admin_discounts_page.dart';
+import 'admin_add_discount_page.dart';
 import 'admin_users_page.dart';
 import 'admin_reviews_page.dart';
 
@@ -195,10 +196,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           ),
           ListTile(
             leading: const Icon(Icons.place, color: Colors.white),
-            title: const Text('Places', style: TextStyle(color: Colors.white)),
+            title: const Text('Add Place', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
-              _navigate(const AdminPlacesPage());
+              _navigate(const AdminAddPlacePage());
             },
           ),
           ListTile(
@@ -207,7 +208,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 const Text('Discounts', style: TextStyle(color: Colors.white)),
             onTap: () {
               Navigator.pop(context);
-              _navigate(const AdminDiscountsPage());
+              _navigate(const AdminAddDiscountPage());
             },
           ),
           ListTile(

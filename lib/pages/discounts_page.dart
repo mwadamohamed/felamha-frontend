@@ -80,7 +80,7 @@ class _DiscountsPageState extends State<DiscountsPage> {
                   (context, index) {
                     final discount = discountsDocs[index];
                     final String placeId = discount['placeId'];
-                    final String details = discount['details'];
+                  //  final String details = discount['details'];
 
                     return FutureBuilder<DocumentSnapshot>(
                       future: _firestore
@@ -138,13 +138,13 @@ class _DiscountsPageState extends State<DiscountsPage> {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              subtitle: Text(
-                                details,
+                             /* subtitle: Text(
+                              details,
                                 style: const TextStyle(
                                   color: Colors.white54,
                                   fontSize: 14,
                                 ),
-                              ),
+                              ),*/
                               trailing: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: const BoxDecoration(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:image_picker/image_picker.dart';
-import 'dart:io';
+import 'place_card_widget.dart';
+import 'admin_place_details_page.dart';
 
 class AdminPlacesPage extends StatefulWidget {
   const AdminPlacesPage({super.key});
@@ -10,92 +10,83 @@ class AdminPlacesPage extends StatefulWidget {
   State<AdminPlacesPage> createState() => _AdminPlacesPageState();
 }
 
-class _AdminPlacesPageState extends State<AdminPlacesPage> {
+class _AdminPlacesPageState extends State<AdminPlacesPage>
+    with SingleTickerProviderStateMixin {
   final _firestore = FirebaseFirestore.instance;
-  final _nameController = TextEditingController();
-  final _categoryController = TextEditingController();
-  final _locationController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  List<String> _imageUrls = [];
+  late TabController _tabController;
   bool _isLoading = false;
 
   @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+  }
+
+  @override
   void dispose() {
-    _nameController.dispose();
-    _categoryController.dispose();
-    _locationController.dispose();
-    _descriptionController.dispose();
+    _tabController.dispose();
     super.dispose();
   }
 
-  Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      // For demo, just add a placeholder URL
-      // In real app, upload to storage and get URL
-      setState(() {
-        _imageUrls.add('https://via.placeholder.com/300');
-      });
-    }
-  }
-
-  Future<void> _addPlace() async {
-    if (_nameController.text.isEmpty ||
-        _categoryController.text.isEmpty ||
-        _locationController.text.isEmpty ||
-        _descriptionController.text.isEmpty ||
-        _imageUrls.length < 4) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill all fields and add 4 images')),
-      );
-      return;
-    }
-
-    setState(() => _isLoading = true);
-
-    try {
-      await _firestore.collection('placeDetails').add({
-        'name': _nameController.text,
-        'category': _categoryController.text,
-        'LocationText': _locationController.text,
-        'description': _descriptionController.text,
-        'images': _imageUrls,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
-      _clearForm();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Place added successfully')),
-      );
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
-    } finally {
-      setState(() => _isLoading = false);
-    }
-  }
-
-  void _clearForm() {
-    _nameController.clear();
-    _categoryController.clear();
-    _locationController.clear();
-    _descriptionController.clear();
-    setState(() => _imageUrls.clear());
-  }
-
   Future<void> _deletePlace(String placeId) async {
-    try {
-      await _firestore.collection('placeDetails').doc(placeId).delete();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Place deleted')),
-      );
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF2A2A2A),
+        title: const Text(
+          'Delete Place',
+          style: TextStyle(color: Colors.white),
+        ),
+        content: const Text(
+          'Are you sure you want to delete this place? This action cannot be undone.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Colors.white54),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: Colors.redAccent),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      setState(() => _isLoading = true);
+      try {
+        await _firestore.collection('placeDetails').doc(placeId).delete();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Place deleted successfully')),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error deleting place: $e')),
+        );
+      } finally {
+        setState(() => _isLoading = false);
+      }
     }
+  }
+
+  void _editPlace(String placeId, Map<String, dynamic> placeData) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdminPlaceDetailsPage(
+          placeId: placeId,
+          placeData: placeData,
+        ),
+      ),
+    );
   }
 
   @override
@@ -106,174 +97,113 @@ class _AdminPlacesPageState extends State<AdminPlacesPage> {
         title: const Text('Manage Places', style: TextStyle(color: Colors.white)),
         backgroundColor: const Color(0xFF1E1E1E),
         foregroundColor: Colors.white,
+        bottom: TabBar(
+          controller: _tabController,
+          indicatorColor: const Color.fromARGB(255, 208, 165, 125),
+          labelColor: const Color.fromARGB(255, 208, 165, 125),
+          unselectedLabelColor: Colors.white54,
+          tabs: const [
+            Tab(text: 'All Places'),
+            Tab(text: 'Restaurants'),
+            Tab(text: 'Cafes'),
+          ],
+        ),
       ),
-      body: Column(
+      body: Stack(
         children: [
-          Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: _firestore.collection('placeDetails').snapshots(),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Center(child: Text('Error: ${snapshot.error}'));
-                }
-
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                final places = snapshot.data!.docs;
-
-                return ListView.builder(
-                  itemCount: places.length,
-                  itemBuilder: (context, index) {
-                    final place = places[index];
-                    final data = place.data() as Map<String, dynamic>;
-
-                    return Card(
-                      color: const Color(0xFF2A2A2A),
-                      margin: const EdgeInsets.all(8.0),
-                      child: ListTile(
-                        title: Text(
-                          data['name'] ?? '',
-                          style: const TextStyle(
-                            color: Colors.white,
-                          ),
-                        ),
-                        subtitle: Text(
-                          '${data['category'] ?? ''} - ${data['LocationText'] ?? ''}',
-                          style: TextStyle(
-                            color: Colors.white54,
-                          ),
-                        ),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          onPressed: () => _deletePlace(place.id),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+          TabBarView(
+            controller: _tabController,
+            children: [
+              _buildPlacesList(null), // All places
+              _buildPlacesList('restaurant'), // Restaurants
+              _buildPlacesList('cafe'), // Cafes
+            ],
           ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
+          if (_isLoading)
+            Container(
+              color: Colors.black54,
+              child: const Center(
+                child: CircularProgressIndicator(
+                  color: Color.fromARGB(255, 208, 165, 125),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlacesList(String? categoryFilter) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: _firestore.collection('placeDetails').snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Text(
+              'Error: ${snapshot.error}',
+              style: const TextStyle(color: Colors.white),
+            ),
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(
+              color: Color.fromARGB(255, 208, 165, 125),
+            ),
+          );
+        }
+
+        final allPlaces = snapshot.data!.docs;
+        final filteredPlaces = categoryFilter == null
+            ? allPlaces
+            : allPlaces.where((doc) {
+                final data = doc.data() as Map<String, dynamic>;
+                final category = data['category']?.toString().toLowerCase();
+                return category == categoryFilter.toLowerCase();
+              }).toList();
+
+        if (filteredPlaces.isEmpty) {
+          return Center(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
-                  'Add New Place',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                Icon(
+                  Icons.place_outlined,
+                  size: 64,
+                  color: Colors.white24,
                 ),
                 const SizedBox(height: 16),
-                TextField(
-                  controller: _nameController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Name',
-                    labelStyle: TextStyle(color: Colors.white54),
-                    border: OutlineInputBorder(),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white54),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
-                    ),
-                    filled: true,
-                    fillColor: Color(0xFF2A2A2A),
+                Text(
+                  categoryFilter == null
+                      ? 'No places found'
+                      : 'No ${categoryFilter}s found',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    color: Colors.white54,
                   ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _categoryController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Category',
-                    labelStyle: TextStyle(color: Colors.white54),
-                    border: OutlineInputBorder(),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white54),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
-                    ),
-                    filled: true,
-                    fillColor: Color(0xFF2A2A2A),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _locationController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Location',
-                    labelStyle: TextStyle(color: Colors.white54),
-                    border: OutlineInputBorder(),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white54),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
-                    ),
-                    filled: true,
-                    fillColor: Color(0xFF2A2A2A),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _descriptionController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Description',
-                    labelStyle: TextStyle(color: Colors.white54),
-                    border: OutlineInputBorder(),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white54),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Color.fromARGB(255, 208, 165, 125)),
-                    ),
-                    filled: true,
-                    fillColor: Color(0xFF2A2A2A),
-                  ),
-                  maxLines: 3,
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                  Text(
-  'Images: ${_imageUrls.length}/4',
-  style: const TextStyle(color: Colors.white),
-),
-                    const SizedBox(width: 16),
-                    ElevatedButton(
-                      onPressed: _pickImage,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(255, 208, 165, 125),
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Add Image'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: _isLoading ? null : _addPlace,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color.fromARGB(255, 208, 165, 125),
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 50),
-                  ),
-                  child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text('Add Place'),
                 ),
               ],
             ),
-          ),
-        ],
-      ),
+          );
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.only(top: 16, bottom: 16),
+          itemCount: filteredPlaces.length,
+          itemBuilder: (context, index) {
+            final place = filteredPlaces[index];
+            final data = place.data() as Map<String, dynamic>;
+
+            return PlaceCardWidget(
+              placeData: data,
+              placeId: place.id,
+              onEdit: () => _editPlace(place.id, data),
+              onDelete: () => _deletePlace(place.id),
+            );
+          },
+        );
+      },
     );
   }
 }
