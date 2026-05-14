@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'homepage.dart';
 import 'favourites.dart';
 import 'discounts_page.dart';

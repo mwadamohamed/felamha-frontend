@@ -17,7 +17,7 @@ class _AdminAddPlacePageState extends State<AdminAddPlacePage> {
   final _locationController = TextEditingController();
   final _openHoursController = TextEditingController();
 
-  List<String> _imageUrls = [];
+  final List<String> _imageUrls = [];
   bool _isLoading = false;
 
   @override

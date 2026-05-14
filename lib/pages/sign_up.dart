@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:felamhafinal/pages/login_page.dart';
 import 'package:felamhafinal/pages/main_navigation_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:felamhafinal/pages/homepage.dart';
 import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {

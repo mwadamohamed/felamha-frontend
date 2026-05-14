@@ -15,7 +15,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _DiscoverPlacesHomeState extends State<HomePage> {
-  int _selectedIndex = 0;
+  final int _selectedIndex = 0;
 
   final List<bool> _firstListFavorites = [];
   final List<bool> _secondListFavorites = [];

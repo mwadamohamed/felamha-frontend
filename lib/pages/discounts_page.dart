@@ -138,7 +138,7 @@ class _DiscountsPageState extends State<DiscountsPage> {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                             /* subtitle: Text(
+                              /* subtitle: Text(
                               details,
                                 style: const TextStyle(
                                   color: Colors.white54,

@@ -36,7 +36,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     int restaurants = 0;
     int cafes = 0;
     for (var doc in placesSnapshot.docs) {
-      final data = doc.data() as Map<String, dynamic>;
+      final data = doc.data();
       final category = data['category']?.toString().toLowerCase();
       if (category == 'restaurant') restaurants++;
       if (category == 'cafe') cafes++;
